@@ -1,0 +1,21 @@
+# Render output and temporary projects
+dist/
+frames/
+stills/
+out/
+work/
+mix_raw.wav
+mix.wav
+voice.mp3
+*.mp4
+*.webm
+
+# Node / Python
+node_modules/
+.npm/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
