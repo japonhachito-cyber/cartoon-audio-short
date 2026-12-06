@@ -1,28 +1,33 @@
 # Cartoon Audio Short — Skills ES/EN + Kit 3D opcional
 
-Repositorio para distribuir dos versiones lingüísticas del Skill y el complemento de renderizado 3D. La arquitectura está preparada para que el usuario elija qué instalar.
+Repositorio para distribuir dos versiones lingüísticas del Skill y un complemento de renderizado 3D. El idioma y la tecnología se eligen según el paquete que instale cada usuario.
 
 ## Qué hace cada versión
 
-| Paquete | Idioma | Sin kit 3D | Con kit 3D |
-|---|---|---|---|
-| Skill ES | Español | Video 2D independiente mediante las herramientas nativas disponibles en Claude | Puede activar el flujo de personajes 2D dentro de un mundo 3D |
-| Skill EN | Inglés | No es el flujo previsto para esta distribución | Usa el motor 3D y el kit incluido |
+| Paquete | Idioma | Funcionamiento |
+|---|---|---|
+| Skill ES 2D | Español | Puede crear videos completamente 2D con las herramientas nativas disponibles en Claude. No requiere instalar el kit 3D. |
+| Skill ES 3D | Español | Incluye el flujo de personajes 2D dentro de escenarios 3D y el kit de renderizado. También conserva la posibilidad de solicitar un video 2D plano. |
+| Skill EN 3D | Inglés | Utiliza inglés por defecto y se distribuye con el kit para el flujo de personajes 2D dentro de un mundo 3D. |
+| Kit 3D Add-on | — | Añade el motor 3D a una instalación existente del Skill en español. |
 
-**Importante:** el Skill en español no necesita el kit para funcionar en 2D. El kit es un complemento opcional para añadir el flujo 3D. El Skill en inglés usa inglés por defecto y se distribuye junto con el kit porque sus instrucciones describen ese flujo 3D.
+**Importante:** en la versión española, el kit es opcional. Sin la carpeta `kit/`, el Skill debe trabajar en el modo 2D independiente. Con `kit/` instalado, puede utilizar el flujo 3D cuando el usuario lo solicite.
 
 ## Estructura del repositorio
 
 ```text
-cartoon-audio-short-github/
+cartoon-audio-short/
 ├── README.md
+├── README.en.md
 ├── THIRD_PARTY_NOTICES.md
 ├── LICENSE-STATUS.md
 ├── skills/
 │   ├── cartoon-audio-short-en/
-│   │   └── SKILL.md
+│   │   ├── SKILL.md
+│   │   └── README.md
 │   └── cartoon-audio-short-es/
-│       └── Cartoon_audio_short.md
+│       ├── SKILL.md
+│       └── README.md
 ├── kit-3d/
 │   ├── engine/
 │   ├── example/
@@ -32,53 +37,53 @@ cartoon-audio-short-github/
     └── build_packages.py
 ```
 
-## Paquetes descargables
+## Crear los paquetes descargables
 
-El script de empaquetado genera cuatro ZIP independientes en `dist/`:
-
-1. `Cartoon-Audio-Short-ES-2D.zip` — Skill en español; no incluye el kit.
-2. `Cartoon-Audio-Short-ES-3D.zip` — Skill en español más el kit opcional 3D.
-3. `Cartoon-Audio-Short-EN-3D.zip` — Skill en inglés más el kit 3D.
-4. `Cartoon-Short-Kit-3D-Addon.zip` — solo el kit; se extrae dentro de la carpeta del Skill español para añadirle el modo 3D.
-
-Para generar los paquetes:
+Requiere Python 3.9 o posterior. Desde la raíz del repositorio ejecuta:
 
 ```bash
 python scripts/build_packages.py
 ```
 
-Los ZIP se crean en `dist/`. Los paquetes de Skill llevan una carpeta raíz con su `SKILL.md`, como requiere la estructura del Skill. En el repositorio, el documento fuente español conserva el nombre original `Cartoon_audio_short.md`; al empaquetar se copia como `SKILL.md` para que sea instalable.
+El script genera cuatro ZIP en `dist/` y comprueba sus rutas principales:
 
-## Instalación recomendada
+1. `Cartoon-Audio-Short-ES-2D.zip` — Skill español independiente, sin `kit/`.
+2. `Cartoon-Audio-Short-ES-3D.zip` — Skill español con `kit/` incluido.
+3. `Cartoon-Audio-Short-EN-3D.zip` — Skill inglés con `kit/` incluido.
+4. `Cartoon-Short-Kit-3D-Addon.zip` — solo `kit/`, para añadir 3D a una instalación española existente.
 
-### Solo español 2D
+Cada ZIP instalable incluye una carpeta de Skill con un archivo `SKILL.md` en su raíz. Los dos documentos fuente del repositorio también se llaman `SKILL.md` y sus nombres internos (`name`) coinciden con el nombre de sus carpetas.
 
-Instala `Cartoon-Audio-Short-ES-2D.zip`. No instales ni copies `kit-3d/`. El Skill debe continuar trabajando en 2D sin requerir Three.js.
+## Instalación
 
-### Español con opción 3D
+### Español 2D independiente
 
-Instala `Cartoon-Audio-Short-ES-2D.zip` y agrega después el contenido de `Cartoon-Short-Kit-3D-Addon.zip` dentro de la carpeta instalada del Skill, de forma que quede `.../cartoon-audio-short-es/kit/tools/setup.sh`. También puedes instalar directamente `Cartoon-Audio-Short-ES-3D.zip`, que ya incluye ambos.
+Descarga y extrae `Cartoon-Audio-Short-ES-2D.zip`. Instala la carpeta `cartoon-audio-short-es` como Skill en Claude. No agregues `kit/` si solo deseas el flujo 2D.
+
+### Español con 3D
+
+Puedes instalar `Cartoon-Audio-Short-ES-3D.zip`, que ya incluye `kit/`, o instalar primero el paquete ES 2D y después extraer la carpeta `kit/` de `Cartoon-Short-Kit-3D-Addon.zip` dentro de la carpeta `cartoon-audio-short-es`, al mismo nivel que `SKILL.md`.
 
 ### Inglés 3D
 
-Instala `Cartoon-Audio-Short-EN-3D.zip`. Incluye el kit en `kit/`, al mismo nivel que `SKILL.md`.
+Descarga `Cartoon-Audio-Short-EN-3D.zip` e instala la carpeta `cartoon-audio-short-en` como Skill. El paquete incluye `kit/` junto a `SKILL.md`.
 
 ## Requisitos del modo 3D
 
 - Node.js 22.6 o posterior.
 - Python 3 con `numpy` y `Pillow`.
 - FFmpeg (`ffmpeg` y `ffprobe`).
-- Playwright y Chromium. Si no están instalados: `npm install --global playwright` y `npx playwright install chromium`.
-- Bash. En Windows, usa WSL o Git Bash.
+- Playwright y Chromium. Si faltan: `npm install --global playwright` y `npx playwright install chromium`.
+- Bash. En Windows, utiliza WSL o Git Bash.
 
-El instalador del kit prepara la carpeta del proyecto y usa las bibliotecas incluidas en `kit/vendor/`. No necesita descargar Three.js ni `toon.ts`. No instala por sí solo FFmpeg, Python o Chromium.
+El instalador del kit prepara el proyecto y utiliza las bibliotecas incluidas en `kit/vendor/`. No descarga Three.js ni `toon.ts`. El instalador no instala FFmpeg, Python o Chromium por sí solo.
 
-## Nota técnica sobre el audio
+## Audio del ejemplo
 
-En la distribución recibida, `example/soldier/audio.py` genera directamente `mix_raw.wav` a partir de `voice.mp3`, música y SFX. No existe un `mix.py` separado. `finish.sh` normaliza, codifica el MP4 y genera la hoja de QA. Los dos documentos de Skill se ajustaron para reflejar los archivos que sí están presentes.
+`example/soldier/audio.py` genera directamente `mix_raw.wav` a partir de `voice.mp3`, música y SFX. No hay un archivo `mix.py` separado. `tools/finish.sh` normaliza y codifica el MP4 y ejecuta controles de calidad.
 
 ## Dependencias y licencias
 
-El kit incluye dos dependencias vendorizadas bajo MIT: Three.js r160 y la biblioteca `toon.ts` de `mromidev/claude-animated-shorts`. Se conservaron los avisos de licencia en `kit-3d/vendor/licenses/`. Consulta `THIRD_PARTY_NOTICES.md`.
+El kit contiene dependencias de terceros bajo MIT: Three.js r160 y la biblioteca `toon.ts` de `mromidev/claude-animated-shorts`. Conserva los avisos de licencia de `kit-3d/vendor/licenses/` y consulta `THIRD_PARTY_NOTICES.md`.
 
-No se añadió una licencia general al repositorio porque todavía no se ha elegido qué licencia tendrá el contenido original y personalizado. Consulta `LICENSE-STATUS.md` antes de publicar o aceptar contribuciones.
+No se ha añadido una licencia general para el contenido original del repositorio. Consulta `LICENSE-STATUS.md` antes de redistribuirlo o aceptar contribuciones.
